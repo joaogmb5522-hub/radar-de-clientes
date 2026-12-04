@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Radar de Clientes</title>
+<meta name="description" content="Sistema de prospecção de clientes: leads, funil, propostas e projetos.">
+<meta name="theme-color" content="#0d0d0d">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Ccircle cx='17' cy='17' r='16' fill='%23ffd400'/%3E%3Ccircle cx='17' cy='17' r='10' fill='none' stroke='%230d0d0d' stroke-width='2.5'/%3E%3Ccircle cx='17' cy='17' r='4' fill='%230d0d0d'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<script>try{const t=localStorage.getItem('radar-tema');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-logo" viewBox="0 0 34 34"><circle cx="17" cy="17" r="16" fill="#ffd400"/><circle cx="17" cy="17" r="10" fill="none" stroke="#0d0d0d" stroke-width="2.5"/><circle cx="17" cy="17" r="4" fill="#0d0d0d"/><path d="M17 17 L29 8" stroke="#0d0d0d" stroke-width="2.5" stroke-linecap="round"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-leads" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c1.9.7 3.1 2.4 3.5 5.2"/></symbol>
+  <symbol id="i-pipe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/></symbol>
+  <symbol id="i-proj" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M8 7V5a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M3 12h18"/></symbol>
+  <symbol id="i-prop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M8.5 13h7M8.5 17h5"/></symbol>
+  <symbol id="i-agenda" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="m9 15 2 2 4-4"/></symbol>
+  <symbol id="i-msg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 4h16a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H9l-5 4v-4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></symbol>
+  <symbol id="i-cog" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></symbol>
+</svg>
+
+<!-- ======== LOGIN ======== -->
+<section class="login" id="loginView" hidden>
+  <div class="art">
+    <div class="logo" style="padding:0"><svg><use href="#i-logo"/></svg>Radar de Clientes</div>
+    <div>
+      <h1>Ache, aborde e <b>feche</b> clientes da sua região.</h1>
+      <p>Leads do Google Maps com mensagem pronta, funil de vendas, propostas e projetos num só lugar.</p>
+    </div>
+    <svg class="radar" viewBox="0 0 400 400" aria-hidden="true">
+      <defs><radialGradient id="rg"><stop offset="0" stop-color="#ffd400" stop-opacity=".55"/><stop offset="1" stop-color="#ffd400" stop-opacity="0"/></radialGradient></defs>
+      <circle cx="200" cy="200" r="190" fill="#141413" stroke="#2c2c2a" stroke-width="2"/>
+      <circle cx="200" cy="200" r="130" fill="none" stroke="#2c2c2a" stroke-width="2"/>
+      <circle cx="200" cy="200" r="70" fill="none" stroke="#2c2c2a" stroke-width="2"/>
+      <path d="M200 10V390M10 200H390" stroke="#2c2c2a" stroke-width="2"/>
+      <g class="sweep"><path d="M200 200 L200 10 A190 190 0 0 1 334 66 Z" fill="url(#rg)"/><path d="M200 200 L334 66" stroke="#ffd400" stroke-width="3"/></g>
+      <circle cx="268" cy="118" r="8" fill="#ffd400"/><circle cx="268" cy="118" r="16" fill="none" stroke="#ffd400" stroke-opacity=".4" stroke-width="2"/>
+      <circle cx="132" cy="262" r="6" fill="#ffd400"/><circle cx="300" cy="250" r="5" fill="#fff"/><circle cx="150" cy="120" r="5" fill="#fff" fill-opacity=".7"/><circle cx="230" cy="320" r="7" fill="#ffd400"/>
+    </svg>
+  </div>
+  <div class="box">
+    <form id="loginForm" novalidate>
+      <h2 style="font-size:28px">Entrar</h2>
+      <p class="mut" style="margin:-6px 0 4px">Entre com a sua conta do Radar. Primeira vez? Digite e-mail e senha e clique em "Criar minha conta".</p>
+      <div><label class="lbl" for="lgEmail">E-mail</label><input class="in" id="lgEmail" type="email" autocomplete="username" required></div>
+      <div><label class="lbl" for="lgPass">Senha</label><input class="in" id="lgPass" type="password" autocomplete="current-password" required minlength="6"></div>
+      <div class="err" id="lgErr" role="alert"></div>
+      <button class="btn y" type="submit" id="lgBtn">Entrar</button>
+      <div class="or">ou</div>
+      <button class="btn" type="button" id="lgGoogle">Entrar com Google</button>
+      <button class="btn ghost sm" type="button" id="lgCreate">Criar minha conta com este e-mail</button>
+      <button class="btn ghost sm" type="button" id="lgReset">Esqueci a senha</button>
+    </form>
+  </div>
+</section>
+
+<!-- ======== APLICATIVO ======== -->
+<div class="app" id="appView" hidden>
+  <aside class="side">
+    <div class="logo"><svg><use href="#i-logo"/></svg>Radar de Clientes</div>
+    <nav class="nav" id="nav" aria-label="Menu principal"></nav>
+    <div class="foot"><b id="userName">—</b><span id="userMail" class="sm"></span><div class="row" style="margin-top:10px"><button class="btn sm" style="background:#1a1a19;color:#fff;border-color:#333" id="themeBtn">Tema</button><button class="btn sm" style="background:#1a1a19;color:#fff;border-color:#333" id="logoutBtn">Sair</button></div></div>
+  </aside>
+  <div class="main">
+    <header class="topbar">
+      <div class="tlogo"><svg><use href="#i-logo"/></svg>Radar</div>
+      <div class="sync"><span class="dot" id="dot"></span><span id="syncTxt">Conectando…</span></div>
+      <span class="sp"></span>
+      <button class="btn sm" id="quickAdd">+ Lead</button>
+    </header>
+    <main class="view" id="view" tabindex="-1"></main>
+  </div>
+  <nav class="mobnav" id="mobnav" aria-label="Menu"></nav>
+</div>
+
+<div id="overlays"></div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
