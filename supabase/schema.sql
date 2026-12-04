@@ -40,6 +40,13 @@ create policy "dono_tudo" on public.configuracoes for all to authenticated
   using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
 alter table public.configuracoes replica identity full;
 
+-- Permissões da API: usuários logados podem usar as tabelas (a RLS limita às próprias linhas).
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on public.leads, public.tarefas, public.projetos, public.propostas,
+  public.modelos, public.atividades, public.configuracoes to authenticated;
+revoke all on public.leads, public.tarefas, public.projetos, public.propostas,
+  public.modelos, public.atividades, public.configuracoes from anon;
+
 -- Tempo real: o sistema atualiza sozinho em todos os aparelhos.
 do $$
 declare t text;
