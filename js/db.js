@@ -31,19 +31,21 @@ export async function iniciar(onUser) {
   }
   const { createClient } = await import(CDN);
   sb = createClient(supabaseConfig.url, supabaseConfig.anonKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
-  let ultimo = null;
+  let ultimo;
   const trocar = session => {
-    const u = session && session.user;
-    if ((u && u.id) === ultimo) return; ultimo = u ? u.id : null;
+    const u = session && session.user, id = u ? u.id : null;
+    if (id === ultimo) return; ultimo = id;
     if (canal) { sb.removeChannel(canal); canal = null; }
     COLS.forEach(c => store[c] = []); store.config = {}; store.carregado = false;
     user = u ? { uid: u.id, email: u.email, displayName: (u.user_metadata && (u.user_metadata.full_name || u.user_metadata.name)) || null } : null;
     onUser(user);
     if (u) carregarTudo();
   };
-  const { data } = await sb.auth.getSession();
-  trocar(data.session);
-  sb.auth.onAuthStateChange((_e, session) => trocar(session));
+  // Nunca chamar o Supabase direto dentro do onAuthStateChange (trava o lock de sessão):
+  // por isso o setTimeout. O evento INITIAL_SESSION já traz a sessão salva.
+  let recebeu = false;
+  sb.auth.onAuthStateChange((_e, session) => { recebeu = true; setTimeout(() => trocar(session), 0); });
+  setTimeout(async () => { if (!recebeu) { const { data } = await sb.auth.getSession(); trocar(data.session); } }, 4000);
 }
 const traduz = e => {
   const m = String(e && e.message || e || '');
