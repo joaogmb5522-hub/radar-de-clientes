@@ -62,7 +62,12 @@ function trocarTema() {
   const r = document.documentElement, novo = r.dataset.theme === 'dark' ? 'light' : 'dark';
   r.dataset.theme = novo; try { localStorage.setItem('radar-tema', novo); } catch { }
 }
-async function sair() { await db.sair(); if (db.modo() === 'demo') toast('No modo demonstração não há login.'); }
+async function sair() {
+  if (db.modo() === 'demo') { toast('No modo demonstração não há conta.'); return; }
+  const u = db.usuario();
+  if (u && u.anonimo) { toast('Cadastre seu e-mail em Configurações antes de sair, senão os dados ficam inacessíveis.'); location.hash = '#config'; return; }
+  await db.sair();
+}
 
 /* ---------- sincronização ---------- */
 db.onSync((estado, err) => {
@@ -101,8 +106,8 @@ window.addEventListener('hashchange', navegar);
 db.iniciar(u => {
   if (!u) { atual = null; mostrarLogin(true); $('#lgEmail').focus(); return; }
   mostrarLogin(false);
-  $('#userName').textContent = u.displayName || (u.email || '').split('@')[0];
-  $('#userMail').textContent = u.email || '';
+  $('#userName').textContent = u.displayName || (u.email ? u.email.split('@')[0] : 'João Gabriel');
+  $('#userMail').textContent = u.anonimo ? 'Sem e-mail: dados só neste navegador' : (u.email || '');
   atual = null; navegar();
 }).catch(e => {
   console.error(e);
