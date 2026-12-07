@@ -10,7 +10,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Ccircle cx='17' cy='17' r='16' fill='%23ffd400'/%3E%3Ccircle cx='17' cy='17' r='10' fill='none' stroke='%230d0d0d' stroke-width='2.5'/%3E%3Ccircle cx='17' cy='17' r='4' fill='%230d0d0d'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=4">
+<link rel="stylesheet" href="css/style.css?v=5">
 <script>try{const t=localStorage.getItem('radar-tema');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body>
@@ -29,47 +29,12 @@
   <symbol id="i-more" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></symbol>
 </svg>
 
-<!-- ======== LOGIN ======== -->
-<section class="login" id="loginView" hidden>
-  <div class="art">
-    <div class="logo" style="padding:0"><svg><use href="#i-logo"/></svg>Radar de Clientes</div>
-    <div>
-      <h1>Ache, aborde e <b>feche</b> clientes da sua região.</h1>
-      <p>Leads do Google Maps com mensagem pronta, funil de vendas, propostas e projetos num só lugar.</p>
-    </div>
-    <svg class="radar" viewBox="0 0 400 400" aria-hidden="true">
-      <defs><radialGradient id="rg"><stop offset="0" stop-color="#ffd400" stop-opacity=".55"/><stop offset="1" stop-color="#ffd400" stop-opacity="0"/></radialGradient></defs>
-      <circle cx="200" cy="200" r="190" fill="#141413" stroke="#2c2c2a" stroke-width="2"/>
-      <circle cx="200" cy="200" r="130" fill="none" stroke="#2c2c2a" stroke-width="2"/>
-      <circle cx="200" cy="200" r="70" fill="none" stroke="#2c2c2a" stroke-width="2"/>
-      <path d="M200 10V390M10 200H390" stroke="#2c2c2a" stroke-width="2"/>
-      <g class="sweep"><path d="M200 200 L200 10 A190 190 0 0 1 334 66 Z" fill="url(#rg)"/><path d="M200 200 L334 66" stroke="#ffd400" stroke-width="3"/></g>
-      <circle cx="268" cy="118" r="8" fill="#ffd400"/><circle cx="268" cy="118" r="16" fill="none" stroke="#ffd400" stroke-opacity=".4" stroke-width="2"/>
-      <circle cx="132" cy="262" r="6" fill="#ffd400"/><circle cx="300" cy="250" r="5" fill="#fff"/><circle cx="150" cy="120" r="5" fill="#fff" fill-opacity=".7"/><circle cx="230" cy="320" r="7" fill="#ffd400"/>
-    </svg>
-  </div>
-  <div class="box">
-    <form id="loginForm" novalidate>
-      <h2 style="font-size:28px">Entrar</h2>
-      <p class="mut" style="margin:-6px 0 4px">Entre com a sua conta do Radar. Primeira vez? Digite e-mail e senha e clique em "Criar minha conta".</p>
-      <div><label class="lbl" for="lgEmail">E-mail</label><input class="in" id="lgEmail" type="email" autocomplete="username" required></div>
-      <div><label class="lbl" for="lgPass">Senha</label><input class="in" id="lgPass" type="password" autocomplete="current-password" required minlength="6"></div>
-      <div class="err" id="lgErr" role="alert"></div>
-      <button class="btn y" type="submit" id="lgBtn">Entrar</button>
-      <div class="or">ou</div>
-      <button class="btn" type="button" id="lgGoogle">Entrar com Google</button>
-      <button class="btn ghost sm" type="button" id="lgCreate">Criar minha conta com este e-mail</button>
-      <button class="btn ghost sm" type="button" id="lgReset">Esqueci a senha</button>
-    </form>
-  </div>
-</section>
-
 <!-- ======== APLICATIVO ======== -->
 <div class="app" id="appView" hidden>
   <aside class="side">
     <div class="logo"><svg><use href="#i-logo"/></svg>Radar de Clientes</div>
     <nav class="nav" id="nav" aria-label="Menu principal"></nav>
-    <div class="foot"><b id="userName">—</b><span id="userMail" class="sm"></span><div class="row" style="margin-top:10px"><button class="btn sm" style="background:#1a1a19;color:#fff;border-color:#333" id="themeBtn">Tema</button><button class="btn sm" style="background:#1a1a19;color:#fff;border-color:#333" id="logoutBtn">Sair</button></div></div>
+    <div class="foot"><b id="userName">—</b><span id="userMail" class="sm"></span><div class="row" style="margin-top:10px"><button class="btn sm" style="background:#1a1a19;color:#fff;border-color:#333" id="themeBtn">Tema</button></div></div>
   </aside>
   <div class="main">
     <header class="topbar">
@@ -86,6 +51,6 @@
 <div id="overlays"></div>
 <div class="toast" id="toast" role="status" hidden></div>
 
-<script type="module" src="js/app.js?v=4"></script>
+<script type="module" src="js/app.js?v=5"></script>
 </body>
 </html>
