@@ -4,6 +4,7 @@ import { novoLead, precisaFollowup } from './lead.js';
 import { hoje } from './util.js';
 import painel from './views/painel.js';
 import servicos from './views/servicos.js';
+import fila, { montarFila, pendentes, disponiveis } from './views/fila.js';
 import leads from './views/leads.js';
 import funil from './views/funil.js';
 import projetos from './views/projetos.js';
@@ -15,6 +16,7 @@ import config from './views/config.js';
 
 const ROTAS = [
   { id: 'painel', nome: 'Painel', icone: 'home', view: painel },
+  { id: 'fila', nome: 'Fila de envio', curto: 'Fila', icone: 'msg', view: fila, badge: () => pendentes().length },
   { id: 'servicos', nome: 'Serviços', icone: 'star', view: servicos },
   { id: 'leads', nome: 'Leads', icone: 'leads', view: leads, badge: s => s.leads.filter(l => l.status === 'novo' && l.temperatura === 'quente').length },
   { id: 'funil', nome: 'Funil de vendas', curto: 'Funil', icone: 'pipe', view: funil },
@@ -25,7 +27,7 @@ const ROTAS = [
   { id: 'relatorios', nome: 'Relatórios', icone: 'chart', view: relatorios },
   { id: 'config', nome: 'Configurações', icone: 'cog', view: config },
 ];
-const MOB = ['painel', 'leads', 'funil', 'agenda'];
+const MOB = ['painel', 'fila', 'leads', 'agenda'];
 let atual = null, atualizarView = null;
 
 function rotaAtual() { const h = location.hash.slice(1); return ROTAS.find(r => r.id === h) || ROTAS[0]; }
@@ -85,3 +87,10 @@ db.iniciar(u => {
   console.error(e);
   document.body.insertAdjacentHTML('afterbegin', `<div style="background:#c2372f;color:#fff;padding:12px 16px">Não consegui conectar ao banco. Confira a internet e recarregue a página. (${esc(e.message || e)})</div>`);
 });
+
+// Usado pela tarefa agendada (09:00, 12:00 e 15:00): monta a fila sem enviar nada.
+window.radar = {
+  pronto: () => db.store.carregado && db.modo() === 'supabase',
+  montarFila: (n = 5) => montarFila(n),
+  resumo: () => ({ naFila: pendentes().length, disponiveis: disponiveis().length }),
+};
