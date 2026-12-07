@@ -2,9 +2,10 @@
 import { store, atualizar, salvar, apagar, registrar, onChange } from './db.js';
 import { STATUS, CATS, statusLabel, ETAPAS } from './const.js';
 import { esc, nota, brl, hoje, addDias, diasDesde, dataBR, openPane, toast, copiar, waLink, telInfo, confirmar, safeUrl, uid } from './util.js';
+import { servicosDoLead, ofertaPrincipal, faixa, gerarMensagem, gerarFollowup, mensagemDoLead, followupDoLead, servicoPorId } from './servicos.js';
 
 export const precos = () => store.config.precos || [];
-export const valorLead = l => (precos().find(p => p.nome === l.servico) || {}).valor || 0;
+export const valorLead = l => { const s = ofertaPrincipal(l); const p = precos().find(x => x.servico === s.id || x.nome === s.nome); return (p && p.valor) || s.valor || 0; };
 export const precisaFollowup = l => l.status === 'contatado' && diasDesde(l.contatadoEm) >= (store.config.diasFollowup || 3);
 export const leadPorId = id => store.leads.find(l => l.id === id);
 
@@ -12,7 +13,7 @@ export function preencher(texto, l = {}) {
   const c = store.config, cat = CATS[l.categoria] || {};
   const vars = {
     nome: l.nome, ramo: l.categoriaLabel || cat.l, ramo_lower: (l.categoriaLabel || cat.l || '').toLowerCase(),
-    servico: l.servico, servico_lower: (l.servico || '').toLowerCase(), cidade: l.cidade,
+    servico: ofertaPrincipal(l).nome, servico_lower: ofertaPrincipal(l).nome.toLowerCase(), cidade: l.cidade,
     nota: nota(l.nota), avaliacoes: l.avaliacoes, seunome: c.seuNome || 'João Gabriel', assinatura: c.assinatura || c.seuNome || 'João Gabriel',
   };
   return String(texto || '').replace(/\{(\w+)\}/g, (m, k) => vars[k] != null && vars[k] !== '' ? vars[k] : m);
@@ -64,6 +65,11 @@ export function abrirLead(id) {
         <label class="lbl" for="ldMsg" style="margin-top:10px">Revise e personalize antes de enviar</label>
         <textarea class="in" id="ldMsg" style="min-height:220px"></textarea>
       </div>
+      <div class="card" style="padding:14px">
+        <h3 style="margin-bottom:4px">Serviços para oferecer</h3>
+        <p class="sm mut" style="margin:0 0 6px">Clique em "Mensagem" para trocar o texto acima pela abordagem daquele serviço.</p>
+        ${servicosDoLead(l).map((s, i) => `<div class="li"><div style="flex:1"><div class="t">${i === 0 ? '⭐ ' : ''}${esc(s.nome)}</div><div class="sm mut">${esc(faixa(s))}${s.exemplo ? ' · valor de exemplo' : ''}</div></div><button class="btn sm ${i === 0 ? 'y' : ''}" data-svc="${s.id}">Mensagem</button></div>`).join('')}
+      </div>
       <div class="row">
         <a class="btn y" id="ldWa" target="_blank" rel="noopener" style="flex:1 1 170px">Abrir no WhatsApp</a>
         <button class="btn k" id="ldCopy" style="flex:1 1 140px">Copiar</button>
@@ -72,11 +78,10 @@ export function abrirLead(id) {
       <p class="sm mut" style="margin:-6px 0 0">Ao abrir o WhatsApp, o lead passa para "Contatado" e entra no histórico.</p>
       <dl class="facts">
         <dt>No Google</dt><dd>${esc(l.nomeCompleto || l.nome)}</dd>
-        <dt>Telefone</dt><dd>${tel}${l.whatsapp ? ' · WhatsApp' : l.telefone ? ' · fixo' : ''}</dd>
+        <dt>Telefone</dt><dd>${l.telefone ? tel + (l.whatsapp ? ' · WhatsApp' : ' · fixo') : `<div class="row" style="gap:6px"><input class="in" id="ldTel" inputmode="tel" placeholder="Cole o WhatsApp do Maps" style="min-height:36px;flex:1 1 150px"><button class="btn sm" id="ldTelSave">Salvar</button></div>`}</dd>
         <dt>Endereço</dt><dd>${esc(l.endereco || '—')}</dd>
         <dt>Nota</dt><dd>${l.nota ? `${nota(l.nota)} ★ · ${esc(l.avaliacoes)} avaliações` : '—'}</dd>
         <dt>Elogios</dt><dd>${esc((l.elogios || []).join(', ') || '—')}</dd>
-        <dt>Ofereça</dt><dd>${esc(l.servico)} · ${brl(valorLead(l))}</dd>
         <dt>Origem</dt><dd>${esc(l.origem || '—')}</dd>
         <dt>Contatado</dt><dd>${dataBR(l.contatadoEm)}${precisaFollowup(l) ? ' · <b>hora do follow-up</b>' : ''}</dd>
         ${maps ? `<dt>Maps</dt><dd><a href="${esc(maps)}" target="_blank" rel="noopener">Abrir no Google Maps</a></dd>` : ''}
@@ -95,21 +100,25 @@ export function abrirLead(id) {
       </div>
       <div><h3 style="margin-bottom:10px">Histórico</h3><div class="tl">${ativ.map(a => `<div><b>${dataBR(a.em)}</b> · ${esc(a.texto)}</div>`).join('') || '<div class="mut">Sem atividades ainda.</div>'}</div></div>`;
     const ta = p.body.querySelector('#ldMsg');
-    ta.value = textoAtual != null ? textoAtual : (aba === 'msg' ? l.mensagem : l.followup) || '';
+    ta.value = textoAtual != null ? textoAtual : (aba === 'msg' ? mensagemDoLead(l) : followupDoLead(l)) || '';
     p.body.querySelector('#ldNotas').value = notasAtual != null ? notasAtual : (l.notas || '');
     p.body.querySelector('#ldTarefa').value = tarefaAtual || '';
     if (manterTexto) p.el.querySelector('.pane').scrollTop = scroll;
     const atualizaWa = () => {
       const a = p.body.querySelector('#ldWa'), w = waLink(l.whatsapp, ta.value);
       if (w) { a.href = w; a.textContent = 'Abrir no WhatsApp'; a.removeAttribute('aria-disabled'); }
-      else { a.removeAttribute('href'); a.textContent = l.telefone ? 'Telefone fixo: ligue' : 'Sem telefone'; a.setAttribute('aria-disabled', 'true'); }
+      else if (l.telefone) { a.removeAttribute('href'); a.textContent = 'Telefone fixo: ligue'; a.setAttribute('aria-disabled', 'true'); }
+      else if (safeUrl(l.maps)) { a.href = l.maps; a.textContent = 'Ver WhatsApp no Maps'; a.removeAttribute('aria-disabled'); }
+      else { a.removeAttribute('href'); a.textContent = 'Sem telefone'; a.setAttribute('aria-disabled', 'true'); }
     };
     atualizaWa(); ta.addEventListener('input', atualizaWa);
     p.body.querySelectorAll('[data-aba]').forEach(b => b.onclick = () => { aba = b.dataset.aba; desenhar(); });
+    p.body.querySelectorAll('[data-svc]').forEach(b => b.onclick = () => { const s = servicoPorId(b.dataset.svc); ta.value = aba === 'msg' ? gerarMensagem(l, s) : gerarFollowup(l, s); atualizaWa(); toast('Mensagem de ' + s.curto); });
+    const tf = p.body.querySelector('#ldTelSave'); if (tf) tf.onclick = async () => { const { tel, wa } = telInfo(p.body.querySelector('#ldTel').value); if (!tel) { toast('Telefone inválido'); return; } await atualizar('leads', l.id, { telefone: tel, whatsapp: wa }); toast(wa ? 'WhatsApp salvo' : 'Telefone salvo'); };
     p.body.querySelector('#ldModelo').onchange = e => { const m = store.modelos.find(x => x.id === e.target.value); if (m) { ta.value = preencher(m.texto, l); atualizaWa(); } };
     p.body.querySelector('#ldSt').onclick = async e => { const b = e.target.closest('[data-s]'); if (!b) return; await mudarStatus(l, b.dataset.s); toast('Status: ' + statusLabel(b.dataset.s)); };
     p.body.querySelector('#ldWa').addEventListener('click', () => {
-      if (!l.whatsapp) return;
+      if (!l.whatsapp) { if (!l.telefone && safeUrl(l.maps)) toast('Copie o WhatsApp no Maps e cole no campo Telefone'); return; }
       registrar('mensagem', l.id, `${aba === 'msg' ? '1ª mensagem' : 'Follow-up'} enviada para ${l.nome}`);
       if (l.status === 'novo') mudarStatus(l, 'contatado');
       else if (aba === 'fu') atualizar('leads', l.id, { followupEm: hoje() });
@@ -139,7 +148,7 @@ export function fecharNegocio(leadId) {
   const l = leadPorId(leadId);
   const p = openPane({ title: 'Novo projeto', sub: l ? l.nome : 'Cliente', center: true, body: `
     <form class="fgrid" id="fp">
-      <div class="full"><label class="lbl" for="fpServ">Serviço</label><select class="in" id="fpServ">${precos().map(x => `<option ${l && x.nome === l.servico ? 'selected' : ''}>${esc(x.nome)}</option>`).join('')}</select></div>
+      <div class="full"><label class="lbl" for="fpServ">Serviço</label><select class="in" id="fpServ">${precos().map(x => `<option ${l && (x.servico === ofertaPrincipal(l).id || x.nome === l.servico) ? 'selected' : ''}>${esc(x.nome)}</option>`).join('')}</select></div>
       <div><label class="lbl" for="fpValor">Valor (R$)</label><input class="in" id="fpValor" type="number" min="0" step="10" inputmode="decimal"></div>
       <div><label class="lbl" for="fpMensal">Manutenção por mês (R$)</label><input class="in" id="fpMensal" type="number" min="0" step="10" value="0"></div>
       <div><label class="lbl" for="fpEntrada">Entrada recebida (R$)</label><input class="in" id="fpEntrada" type="number" min="0" step="10" value="0"></div>
@@ -182,10 +191,10 @@ export function novoLead() {
     const c = p.body.querySelector('#nlCat').value, k = CATS[c], { tel, wa } = telInfo(p.body.querySelector('#nlTel').value);
     const temp = p.body.querySelector('#nlTemp').value;
     const id = await salvar('leads', uid('manual-'), {
-      nome, nomeCompleto: nome, categoria: c, categoriaLabel: k.l, servico: k.s, cidade: p.body.querySelector('#nlCid').value.trim() || 'Janaúba',
+      nome, nomeCompleto: nome, categoria: c, categoriaLabel: k.l, servico: '', cidade: p.body.querySelector('#nlCid').value.trim() || 'Janaúba',
       endereco: p.body.querySelector('#nlEnd').value.trim(), nota: null, avaliacoes: 0, telefone: tel, whatsapp: wa, maps: null, elogios: [],
       score: temp === 'quente' ? 70 : temp === 'morno' ? 55 : 35, temperatura: temp, status: 'novo', notas: '', contatadoEm: null,
-      origem: p.body.querySelector('#nlOrig').value.trim() || 'Manual', ...mensagemNova(nome, c), criadoEm: hoje(),
+      origem: p.body.querySelector('#nlOrig').value.trim() || 'Manual', mensagem: '', followup: '', criadoEm: hoje(),
     });
     registrar('lead', id, `Lead cadastrado: ${nome}`);
     p.close(); toast('Lead salvo'); abrirLead(id);

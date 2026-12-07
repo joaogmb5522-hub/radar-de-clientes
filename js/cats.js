@@ -131,5 +131,11 @@ export const CATS = {
   "s": "Catálogo online",
   "d": "o cliente quer ver os produtos e preços antes de ir até a loja",
   "b": "um catálogo online com fotos e preços, com pedido ou orçamento pelo WhatsApp"
+ },
+ "empresa": {
+  "l": "Empresas e distribuidoras",
+  "s": "Automação e sistemas",
+  "d": "muita tarefa repetitiva ainda é feita na mão, em planilha e WhatsApp",
+  "b": "automações que ligam planilhas, sistemas e WhatsApp e geram relatórios sozinhas"
  }
 };

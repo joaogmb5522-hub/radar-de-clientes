@@ -3,6 +3,7 @@ import { $, $$, toast, openPane, esc } from './util.js';
 import { novoLead, precisaFollowup } from './lead.js';
 import { hoje } from './util.js';
 import painel from './views/painel.js';
+import servicos from './views/servicos.js';
 import leads from './views/leads.js';
 import funil from './views/funil.js';
 import projetos from './views/projetos.js';
@@ -14,6 +15,7 @@ import config from './views/config.js';
 
 const ROTAS = [
   { id: 'painel', nome: 'Painel', icone: 'home', view: painel },
+  { id: 'servicos', nome: 'Serviços', icone: 'star', view: servicos },
   { id: 'leads', nome: 'Leads', icone: 'leads', view: leads, badge: s => s.leads.filter(l => l.status === 'novo' && l.temperatura === 'quente').length },
   { id: 'funil', nome: 'Funil de vendas', curto: 'Funil', icone: 'pipe', view: funil },
   { id: 'agenda', nome: 'Agenda', icone: 'agenda', view: agenda, badge: s => s.tarefas.filter(t => !t.feita && t.data <= hoje()).length + s.leads.filter(precisaFollowup).length },

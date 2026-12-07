@@ -1,7 +1,8 @@
 // Camada de dados. Com o Supabase configurado, usa Auth + Postgres (com RLS e tempo real).
 // Sem configuração, roda em modo demonstração com os dados no localStorage deste navegador.
 import { supabaseConfig } from './supabase-config.js';
-import { MODELOS_PADRAO, PRECOS_PADRAO } from './const.js';
+import { MODELOS_PADRAO } from './const.js';
+import { PRECOS_CATALOGO } from './servicos.js';
 import { uid as novoId, agoraISO } from './util.js';
 
 const CDN = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
@@ -143,14 +144,15 @@ export async function gravarLote(c, itens, progresso = () => {}) {
 let garantindo = false;
 export async function garantirPadroes() {
   if (!store.carregado || garantindo || !user) return;
-  if (store.modelos.length && store.config.precos) return;
+  if (store.modelos.length && store.config.precos && store.config.precosV2) return;
   garantindo = true;
   try {
   if (!store.modelos.length && !store.config.modelosCriados) {
     await gravarLote('modelos', MODELOS_PADRAO.map(m => ({ ...m })));
     await salvarConfig({ modelosCriados: true });
   }
-  if (!store.config.precos) await salvarConfig({ precos: PRECOS_PADRAO, metaDiaria: 25, diasFollowup: 3, assinatura: 'João Gabriel', seuNome: 'João Gabriel' });
+  if (!store.config.precos) await salvarConfig({ precos: PRECOS_CATALOGO, precosV2: true, metaDiaria: 25, diasFollowup: 3, assinatura: 'João Gabriel', seuNome: 'João Gabriel' });
+  else if (!store.config.precosV2) await salvarConfig({ precosAntigos: store.config.precos, precos: PRECOS_CATALOGO, precosV2: true });
   } finally { garantindo = false; }
 }
 
