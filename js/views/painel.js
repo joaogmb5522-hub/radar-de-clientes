@@ -2,7 +2,8 @@ import { store } from '../db.js';
 import { STATUS } from '../const.js';
 import { esc, brl, hoje, addDias, dataBR, nota } from '../util.js';
 import { abrirLead, precisaFollowup, valorLead, tagTemp } from '../lead.js';
-import { importarLeads } from '../importar.js';
+import { importarLeads, contarNovos } from '../importar.js';
+import { ofertaPrincipal } from '../servicos.js';
 
 export default {
   render(el) {
@@ -12,11 +13,13 @@ export default {
       const a = e.target.closest('[data-lead]'); if (a) { abrirLead(a.dataset.lead); return; }
       if (e.target.closest('#impBtn')) {
         const b = e.target.closest('#impBtn'); b.disabled = true; b.textContent = 'Importando…';
-        try { await importarLeads((f, t) => b.textContent = `Importando ${f} de ${t}…`); } catch (err) { b.disabled = false; b.textContent = 'Tentar de novo'; }
+        try { await importarLeads((f, t) => b.textContent = `Importando ${f} de ${t}…`); novosDisp = 0; up(); } catch (err) { b.disabled = false; b.textContent = 'Tentar de novo'; }
       }
     });
+    let novosDisp = 0, contado = false;
     const up = () => {
       const L = store.leads, h = hoje();
+      if (store.carregado && L.length && !contado) { contado = true; contarNovos().then(n => { novosDisp = n; if (n) up(); }); }
       if (!store.carregado) { box.innerHTML = '<div class="empty">Carregando seus dados…</div>'; return; }
       const cont = s => L.filter(l => l.status === s).length;
       const contatados = L.filter(l => l.status !== 'novo').length;
@@ -41,7 +44,7 @@ export default {
           <div class="row" style="margin-top:18px"><button class="btn y" id="impBtn">Importar os leads da região</button><button class="btn" style="background:transparent;color:#fff;border-color:#444" onclick="location.hash='#leads'">Cadastrar à mão</button></div></div>`;
         return;
       }
-      box.innerHTML = `
+      box.innerHTML = `${novosDisp ? `<div class="card" style="margin-bottom:16px;border-color:var(--y);display:flex;flex-wrap:wrap;gap:12px;align-items:center"><div style="flex:1 1 260px"><h2 style="margin:0">${novosDisp} clientes novos para prospectar</h2><p class="sm mut" style="margin:4px 0 0">Negócios de Montes Claros e região, com os serviços certos para oferecer a cada um.</p></div><button class="btn y" id="impBtn">Adicionar ao meu Radar</button></div>` : ''}
       <div class="hero"><div class="tape"></div>
         <h1>${top.length ? `<b>${L.filter(l => l.status === 'novo' && l.temperatura === 'quente').length}</b> leads quentes esperando sua mensagem` : 'Todos os leads já foram abordados'}</h1>
         <p>${envHoje >= meta ? 'Meta de hoje batida. Agora foque em responder quem respondeu.' : `Hoje você enviou ${envHoje} de ${meta} mensagens.`} ${fus.length ? `${fus.length} lead${fus.length > 1 ? 's' : ''} pedindo follow-up.` : ''}</p>
@@ -87,7 +90,7 @@ export default {
       </div>
       <div class="card" style="margin-top:16px">
         <div class="row" style="margin-bottom:6px"><h2 style="margin:0">Melhores leads para abordar agora</h2><span class="sp"></span><a class="btn sm" href="#leads">Ver todos</a></div>
-        <div class="list">${top.map(l => `<div class="li"><div style="flex:1"><div class="t">${esc(l.nome)}</div><div class="sm mut">${esc(l.categoriaLabel)} · ${esc(l.cidade)} · ${l.nota ? nota(l.nota) + ' ★ (' + esc(l.avaliacoes) + ')' : 'sem nota'} · ${esc(l.servico)}</div></div>${tagTemp(l.temperatura)}<button class="btn sm y" data-lead="${esc(l.id)}">Abordar</button></div>`).join('') || '<div class="empty">Nenhum lead novo.</div>'}</div>
+        <div class="list">${top.map(l => `<div class="li"><div style="flex:1"><div class="t">${esc(l.nome)}</div><div class="sm mut">${esc(l.categoriaLabel)} · ${esc(l.cidade)} · ${l.nota ? nota(l.nota) + ' ★ (' + esc(l.avaliacoes) + ')' : 'sem nota'} · <b>${esc(ofertaPrincipal(l).curto)}</b></div></div>${tagTemp(l.temperatura)}<button class="btn sm y" data-lead="${esc(l.id)}">Abordar</button></div>`).join('') || '<div class="empty">Nenhum lead novo.</div>'}</div>
       </div>`;
     };
     up();

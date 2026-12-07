@@ -31,7 +31,7 @@ export default {
       const ed = e.target.closest('[data-ed]'); if (ed) editar(store.modelos.find(m => m.id === ed.dataset.ed));
       const cp = e.target.closest('[data-cp]'); if (cp) copiar(store.modelos.find(m => m.id === cp.dataset.cp).texto);
     });
-    const exemplo = () => store.leads.find(l => l.nota && l.avaliacoes > 50) || store.leads[0] || { nome: 'Odonto Exemplo', categoriaLabel: 'Odontologia', servico: 'Site com agendamento online', cidade: 'Janaúba', nota: 4.9, avaliacoes: 120 };
+    const exemplo = () => store.leads.find(l => l.nota && l.avaliacoes > 50) || store.leads[0] || { nome: 'Odonto Exemplo', categoriaLabel: 'Odontologia', categoria: 'odonto', cidade: 'Janaúba', nota: 4.9, avaliacoes: 120 };
     const up = () => {
       const ex = exemplo();
       box.innerHTML = Object.entries(USOS).map(([k, v]) => {

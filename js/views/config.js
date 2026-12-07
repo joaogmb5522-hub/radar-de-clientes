@@ -1,5 +1,5 @@
 import { store, salvarConfig, gravarLote, apagarTudo, modo, COLS } from '../db.js';
-import { PRECOS_PADRAO } from '../const.js';
+import { PRECOS_CATALOGO as PRECOS_PADRAO } from '../servicos.js';
 import { esc, toast, baixar, hoje, confirmar } from '../util.js';
 import { importarLeads } from '../importar.js';
 

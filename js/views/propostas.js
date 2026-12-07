@@ -1,6 +1,7 @@
 import { store, salvar, atualizar, apagar, registrar } from '../db.js';
 import { esc, brl, hoje, addDias, dataBR, toast, copiar, waLink, confirmar } from '../util.js';
 import { precos, mudarStatus, fecharNegocio } from '../lead.js';
+import { ofertaPrincipal } from '../servicos.js';
 
 const PAG = ['50% de entrada e 50% na entrega', 'À vista no Pix', 'Em até 3x sem juros', 'Entrada + parcelas mensais'];
 let P = null;
@@ -23,7 +24,7 @@ export default {
     if (pre || !P) {
       P = vazia();
       const l = store.leads.find(x => x.id === pre);
-      if (l) { P.leadId = l.id; P.cliente = l.nome; const pr = precos().find(x => x.nome === l.servico); if (pr) P.itens.push({ nome: pr.nome, valor: pr.valor, qtd: 1, mensal: !!pr.mensal }); }
+      if (l) { P.leadId = l.id; P.cliente = l.nome; const o = ofertaPrincipal(l), pr = precos().find(x => x.servico === o.id || x.nome === o.nome); if (pr) P.itens.push({ nome: pr.nome, valor: pr.valor, qtd: 1, mensal: !!pr.mensal }); }
     }
     el.innerHTML = `
       <div class="vhead noprint"><div><h1>Propostas</h1><p>Monte a proposta com a sua tabela de preços, mande pelo WhatsApp ou salve em PDF.</p></div></div>

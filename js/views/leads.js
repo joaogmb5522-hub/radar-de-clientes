@@ -2,15 +2,16 @@ import { store, atualizar, registrar } from '../db.js';
 import { STATUS, CATS, statusLabel } from '../const.js';
 import { esc, nota, brl, baixar, csv, hoje, debounce, toast } from '../util.js';
 import { abrirLead, novoLead, precisaFollowup, valorLead, tagTemp, tagStatus } from '../lead.js';
+import { SERVICOS, servicosDoLead, ofertaPrincipal, mensagemDoLead } from '../servicos.js';
 
-const F = { q: '', cat: '', cid: '', st: '', temp: '', wa: false, fu: false, ord: 'score', modo: 'cards', mostrar: 60 };
+export const F = { q: '', cat: '', cid: '', st: '', temp: '', serv: '', wa: false, fu: false, ord: 'score', modo: 'cards', mostrar: 60 };
 const sel = new Set();
 
 export function filtrar() {
   const q = F.q.trim().toLowerCase();
   const r = store.leads.filter(l => (!q || [l.nome, l.categoriaLabel, l.endereco, l.notas, l.cidade, l.telefone].join(' ').toLowerCase().includes(q))
     && (!F.cat || l.categoria === F.cat) && (!F.cid || l.cidade === F.cid) && (!F.st || l.status === F.st)
-    && (!F.temp || l.temperatura === F.temp) && (!F.wa || l.whatsapp) && (!F.fu || precisaFollowup(l)));
+    && (!F.temp || l.temperatura === F.temp) && (!F.serv || servicosDoLead(l).some(s => s.id === F.serv)) && (!F.wa || l.whatsapp) && (!F.fu || precisaFollowup(l)));
   const o = {
     score: (a, b) => (b.score || 0) - (a.score || 0), aval: (a, b) => (b.avaliacoes || 0) - (a.avaliacoes || 0),
     nota: (a, b) => (b.nota || 0) - (a.nota || 0) || (b.avaliacoes || 0) - (a.avaliacoes || 0), nome: (a, b) => a.nome.localeCompare(b.nome, 'pt'),
@@ -29,6 +30,7 @@ export default {
           <label class="search"><svg><use href="#i-search"/></svg><input class="in" id="lQ" type="search" placeholder="Buscar nome, ramo, bairro, anotação…" aria-label="Buscar"></label>
           <select class="in" id="lCat" aria-label="Ramo"><option value="">Todos os ramos</option>${Object.entries(CATS).sort((a, b) => a[1].l.localeCompare(b[1].l, 'pt')).map(([k, v]) => `<option value="${k}">${esc(v.l)}</option>`).join('')}</select>
           <select class="in" id="lCid" aria-label="Cidade"><option value="">Todas as cidades</option></select>
+          <select class="in" id="lServ" aria-label="Serviço"><option value="">Todos os serviços</option>${SERVICOS.filter(s => !s.semLead).map(s => `<option value="${s.id}">${esc(s.curto)}</option>`).join('')}</select>
           <select class="in" id="lSt" aria-label="Status"><option value="">Todos os status</option>${STATUS.map(s => `<option value="${s.id}">${s.label}</option>`).join('')}</select>
           <select class="in" id="lOrd" aria-label="Ordenar"><option value="score">Maior prioridade</option><option value="valor">Maior valor</option><option value="aval">Mais avaliações</option><option value="nota">Melhor nota</option><option value="recente">Mexidos por último</option><option value="nome">Nome A–Z</option></select>
         </div>
@@ -43,7 +45,7 @@ export default {
       <div class="row" style="justify-content:center;margin-top:18px"><button class="btn" id="lMais" hidden>Mostrar mais</button></div>
       <div class="bulk" id="lBulk" hidden><b id="lSelN"></b><select class="in" id="lBulkSt"><option value="">Mudar status para…</option>${STATUS.map(s => `<option value="${s.id}">${s.label}</option>`).join('')}</select><button class="btn sm y" id="lBulkOk">Aplicar</button><span class="sp"></span><button class="btn sm" style="background:transparent;color:#fff;border-color:#555" id="lBulkX">Limpar seleção</button></div>`;
     const $ = s => el.querySelector(s);
-    $('#lQ').value = F.q; $('#lCat').value = F.cat; $('#lSt').value = F.st; $('#lOrd').value = F.ord;
+    $('#lQ').value = F.q; $('#lCat').value = F.cat; $('#lServ').value = F.serv; $('#lSt').value = F.st; $('#lOrd').value = F.ord;
     el.querySelectorAll('[data-temp]').forEach(b => b.setAttribute('aria-pressed', b.dataset.temp === F.temp));
     $('#lWa').setAttribute('aria-pressed', F.wa); $('#lFu').setAttribute('aria-pressed', F.fu); $('#lModo').setAttribute('aria-pressed', F.modo === 'tabela');
 
@@ -57,17 +59,17 @@ export default {
       if (!store.leads.length) { $('#lBox').innerHTML = `<div class="empty">Nenhum lead ainda. Vá ao <a href="#painel">Painel</a> para importar os leads da região ou clique em "+ Novo lead".</div>`; }
       else if (!r.length) $('#lBox').innerHTML = '<div class="empty">Nenhum lead com esses filtros.</div>';
       else if (F.modo === 'tabela') {
-        $('#lBox').innerHTML = `<div class="scroll"><table class="tb"><thead><tr><th style="width:34px"></th><th>Negócio</th><th>Ramo</th><th>Cidade</th><th class="r">Nota</th><th>Contato</th><th>Status</th><th class="r">Valor</th><th class="r">Prior.</th></tr></thead><tbody>${vis.map(l => `
+        $('#lBox').innerHTML = `<div class="scroll"><table class="tb"><thead><tr><th style="width:34px"></th><th>Negócio</th><th>Ramo</th><th>Oferecer</th><th>Cidade</th><th class="r">Nota</th><th>Contato</th><th>Status</th><th class="r">Valor</th><th class="r">Prior.</th></tr></thead><tbody>${vis.map(l => `
           <tr class="click" data-id="${esc(l.id)}"><td><input type="checkbox" class="ckb" data-id="${esc(l.id)}" ${sel.has(l.id) ? 'checked' : ''} aria-label="Selecionar"></td>
-          <td><b>${esc(l.nome)}</b>${precisaFollowup(l) ? ' <span class="fu">follow-up</span>' : ''}</td><td>${esc(l.categoriaLabel)}</td><td class="nw">${esc(l.cidade)}</td>
-          <td class="r num nw">${l.nota ? nota(l.nota) + ' (' + esc(l.avaliacoes) + ')' : '—'}</td><td class="nw">${l.whatsapp ? 'WhatsApp' : l.telefone ? 'Fixo' : '—'}</td>
+          <td><b>${esc(l.nome)}</b>${precisaFollowup(l) ? ' <span class="fu">follow-up</span>' : ''}</td><td>${esc(l.categoriaLabel)}</td><td>${esc(ofertaPrincipal(l).curto)}</td><td class="nw">${esc(l.cidade)}</td>
+          <td class="r num nw">${l.nota ? nota(l.nota) + ' (' + esc(l.avaliacoes) + ')' : '—'}</td><td class="nw">${l.whatsapp ? 'WhatsApp' : l.telefone ? 'Fixo' : 'No Maps'}</td>
           <td>${tagStatus(l.status)}</td><td class="r num nw">${brl(valorLead(l))}</td><td class="r num">${esc(l.score)}</td></tr>`).join('')}</tbody></table></div>`;
       } else {
         $('#lBox').innerHTML = `<div class="cards">${vis.map(l => `
           <article class="lc ${sel.has(l.id) ? 'sel' : ''}" tabindex="0" data-id="${esc(l.id)}">
             <div class="hd"><div><h3>${esc(l.nome)}</h3><div class="sm mut">${esc(l.categoriaLabel)} · ${esc(l.cidade)}</div></div>${tagTemp(l.temperatura)}</div>
-            <div class="hd"><span class="stars sm">${l.nota ? `<b>★</b> ${nota(l.nota)} <span class="mut">(${esc(l.avaliacoes)})</span>` : '<span class="mut">Sem nota</span>'}</span><span class="sm mut">${l.whatsapp ? 'WhatsApp' : l.telefone ? 'Telefone fixo' : 'Sem telefone'}</span></div>
-            <div class="of"><span class="mut">Ofereça:</span> ${esc(l.servico)} · <b class="nw">${brl(valorLead(l))}</b></div>
+            <div class="hd"><span class="stars sm">${l.nota ? `<b>★</b> ${nota(l.nota)} <span class="mut">(${esc(l.avaliacoes)})</span>` : '<span class="mut">Sem nota</span>'}</span><span class="sm mut">${l.whatsapp ? 'WhatsApp' : l.telefone ? 'Telefone fixo' : 'Contato no Maps'}</span></div>
+            <div class="of"><span class="mut">Ofereça:</span> <b>${esc(ofertaPrincipal(l).curto)}</b>${servicosDoLead(l).slice(1).map(s => ' · ' + esc(s.curto)).join('')}</div>
             ${l.notas ? `<div class="sm mut" style="overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical">📝 ${esc(l.notas)}</div>` : ''}
             <div class="ft">${tagStatus(l.status)}${precisaFollowup(l) ? '<span class="fu">Hora do follow-up</span>' : ''}<span class="sp"></span><span class="sm mut" style="margin-right:30px">Prioridade ${esc(l.score)}</span></div>
             <input type="checkbox" class="ck ckb" data-id="${esc(l.id)}" ${sel.has(l.id) ? 'checked' : ''} aria-label="Selecionar ${esc(l.nome)}">
@@ -81,6 +83,7 @@ export default {
     $('#lCat').onchange = e => { F.cat = e.target.value; go(); };
     $('#lCid').onchange = e => { F.cid = e.target.value; go(); };
     $('#lSt').onchange = e => { F.st = e.target.value; go(); };
+    $('#lServ').onchange = e => { F.serv = e.target.value; go(); };
     $('#lOrd').onchange = e => { F.ord = e.target.value; go(); };
     el.querySelectorAll('[data-temp]').forEach(b => b.onclick = () => { F.temp = b.dataset.temp; el.querySelectorAll('[data-temp]').forEach(x => x.setAttribute('aria-pressed', x === b)); go(); });
     $('#lWa').onclick = () => { F.wa = !F.wa; $('#lWa').setAttribute('aria-pressed', F.wa); go(); };
@@ -103,7 +106,7 @@ export default {
       sel.clear(); toast('Status atualizado'); up();
     };
     $('#lExp').onclick = () => {
-      baixar(`leads-${hoje()}.csv`, csv(filtrar(), [['nome', 'Nome'], ['categoriaLabel', 'Ramo'], ['cidade', 'Cidade'], ['telefone', 'Telefone'], ['whatsapp', 'WhatsApp'], ['nota', 'Nota'], ['avaliacoes', 'Avaliações'], ['temperatura', 'Temperatura'], ['score', 'Prioridade'], ['servico', 'Serviço'], [l => valorLead(l), 'Valor estimado'], [l => statusLabel(l.status), 'Status'], ['contatadoEm', 'Contatado em'], ['notas', 'Anotações'], ['endereco', 'Endereço'], ['mensagem', 'Mensagem']]), 'text/csv');
+      baixar(`leads-${hoje()}.csv`, csv(filtrar(), [['nome', 'Nome'], ['categoriaLabel', 'Ramo'], ['cidade', 'Cidade'], ['telefone', 'Telefone'], ['whatsapp', 'WhatsApp'], ['nota', 'Nota'], ['avaliacoes', 'Avaliações'], ['temperatura', 'Temperatura'], ['score', 'Prioridade'], [l => servicosDoLead(l).map(s => s.curto).join(', '), 'Serviços'], [l => valorLead(l), 'Valor estimado'], [l => statusLabel(l.status), 'Status'], ['contatadoEm', 'Contatado em'], ['notas', 'Anotações'], ['endereco', 'Endereço'], [l => mensagemDoLead(l), 'Mensagem'], ['maps', 'Google Maps']]), 'text/csv');
     };
     up();
     return up;

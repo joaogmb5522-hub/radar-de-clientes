@@ -1,6 +1,7 @@
 import { store, salvar, atualizar, apagar } from '../db.js';
 import { esc, hoje, addDias, dataBR, toast } from '../util.js';
 import { abrirLead, precisaFollowup } from '../lead.js';
+import { ofertaPrincipal } from '../servicos.js';
 
 export default {
   render(el) {
@@ -36,7 +37,7 @@ export default {
       const fu = store.leads.filter(precisaFollowup).sort((a, b) => String(a.contatadoEm).localeCompare(String(b.contatadoEm)));
       const resp = store.leads.filter(l => l.status === 'respondeu');
       q('#agFu').innerHTML = `<div class="card" style="margin-bottom:14px"><h2>Follow-ups pendentes <span class="mut sm">${fu.length}</span></h2><div class="list">${fu.map(l => `<div class="li"><div style="flex:1"><div class="t">${esc(l.nome)}</div><div class="sm mut">contatado em ${dataBR(l.contatadoEm)} · ${esc(l.categoriaLabel)}</div></div><button class="btn sm y" data-lead="${esc(l.id)}">Enviar</button></div>`).join('') || '<div class="empty">Nenhum follow-up atrasado.</div>'}</div></div>
-        <div class="card"><h2>Responderam e esperam você <span class="mut sm">${resp.length}</span></h2><div class="list">${resp.map(l => `<div class="li"><div style="flex:1"><div class="t">${esc(l.nome)}</div><div class="sm mut">${esc(l.servico)}</div></div><button class="btn sm k" data-lead="${esc(l.id)}">Responder</button></div>`).join('') || '<div class="empty">Ninguém esperando resposta.</div>'}</div></div>`;
+        <div class="card"><h2>Responderam e esperam você <span class="mut sm">${resp.length}</span></h2><div class="list">${resp.map(l => `<div class="li"><div style="flex:1"><div class="t">${esc(l.nome)}</div><div class="sm mut">${esc(ofertaPrincipal(l).nome)}</div></div><button class="btn sm k" data-lead="${esc(l.id)}">Responder</button></div>`).join('') || '<div class="empty">Ninguém esperando resposta.</div>'}</div></div>`;
     };
     up(); return up;
   },
