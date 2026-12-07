@@ -2,7 +2,7 @@ export { CATS } from './cats.js';
 
 export const STATUS = [
   { id: 'novo', label: 'Novo', cor: '#3a3a37', txt: '#fff' },
-  { id: 'contatado', label: 'Contatado', cor: '#ffd400', txt: '#0d0d0d' },
+  { id: 'contatado', label: 'Enviada', cor: '#ffd400', txt: '#0d0d0d' },
   { id: 'respondeu', label: 'Respondeu', cor: '#fff3a6', txt: '#0d0d0d' },
   { id: 'negociando', label: 'Negociando', cor: '#ffffff', txt: '#0d0d0d' },
   { id: 'fechado', label: 'Fechado', cor: '#0d0d0d', txt: '#ffd400' },

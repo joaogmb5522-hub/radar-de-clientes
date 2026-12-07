@@ -75,7 +75,7 @@ export function abrirLead(id) {
         <button class="btn k" id="ldCopy" style="flex:1 1 140px">Copiar</button>
         <button class="btn" id="ldSave" style="flex:1 1 120px">Salvar texto</button>
       </div>
-      <p class="sm mut" style="margin:-6px 0 0">Ao abrir o WhatsApp, o lead passa para "Contatado" e entra no histórico.</p>
+      <p class="sm mut" style="margin:-6px 0 0">Ao abrir o WhatsApp, o lead passa para "Enviada" e entra no histórico.</p>
       <dl class="facts">
         <dt>No Google</dt><dd>${esc(l.nomeCompleto || l.nome)}</dd>
         <dt>Telefone</dt><dd>${l.telefone ? tel + (l.whatsapp ? ' · WhatsApp' : ' · fixo') : `<div class="row" style="gap:6px"><input class="in" id="ldTel" inputmode="tel" placeholder="Cole o WhatsApp do Maps" style="min-height:36px;flex:1 1 150px"><button class="btn sm" id="ldTelSave">Salvar</button></div>`}</dd>
@@ -83,7 +83,7 @@ export function abrirLead(id) {
         <dt>Nota</dt><dd>${l.nota ? `${nota(l.nota)} ★ · ${esc(l.avaliacoes)} avaliações` : '—'}</dd>
         <dt>Elogios</dt><dd>${esc((l.elogios || []).join(', ') || '—')}</dd>
         <dt>Origem</dt><dd>${esc(l.origem || '—')}</dd>
-        <dt>Contatado</dt><dd>${dataBR(l.contatadoEm)}${precisaFollowup(l) ? ' · <b>hora do follow-up</b>' : ''}</dd>
+        <dt>Mensagem enviada</dt><dd>${dataBR(l.contatadoEm)}${precisaFollowup(l) ? ' · <b>hora do follow-up</b>' : ''}</dd>
         ${maps ? `<dt>Maps</dt><dd><a href="${esc(maps)}" target="_blank" rel="noopener">Abrir no Google Maps</a></dd>` : ''}
       </dl>
       <div><label class="lbl" for="ldNotas">Anotações</label><textarea class="in" id="ldNotas" placeholder="Ex.: falei com a recepcionista, a dona volta segunda"></textarea>
