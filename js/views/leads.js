@@ -106,7 +106,7 @@ export default {
       sel.clear(); toast('Status atualizado'); up();
     };
     $('#lExp').onclick = () => {
-      baixar(`leads-${hoje()}.csv`, csv(filtrar(), [['nome', 'Nome'], ['categoriaLabel', 'Ramo'], ['cidade', 'Cidade'], ['telefone', 'Telefone'], ['whatsapp', 'WhatsApp'], ['nota', 'Nota'], ['avaliacoes', 'Avaliações'], ['temperatura', 'Temperatura'], ['score', 'Prioridade'], [l => servicosDoLead(l).map(s => s.curto).join(', '), 'Serviços'], [l => valorLead(l), 'Valor estimado'], [l => statusLabel(l.status), 'Status'], ['contatadoEm', 'Contatado em'], ['notas', 'Anotações'], ['endereco', 'Endereço'], [l => mensagemDoLead(l), 'Mensagem'], ['maps', 'Google Maps']]), 'text/csv');
+      baixar(`leads-${hoje()}.csv`, csv(filtrar(), [['nome', 'Nome'], ['categoriaLabel', 'Ramo'], ['cidade', 'Cidade'], ['telefone', 'Telefone'], ['whatsapp', 'WhatsApp'], ['nota', 'Nota'], ['avaliacoes', 'Avaliações'], ['temperatura', 'Temperatura'], ['score', 'Prioridade'], [l => servicosDoLead(l).map(s => s.curto).join(', '), 'Serviços'], [l => valorLead(l), 'Valor estimado'], [l => statusLabel(l.status), 'Status'], ['contatadoEm', 'Enviada em'], ['notas', 'Anotações'], ['endereco', 'Endereço'], [l => mensagemDoLead(l), 'Mensagem'], ['maps', 'Google Maps']]), 'text/csv');
     };
     up();
     return up;
