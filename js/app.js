@@ -38,11 +38,10 @@ function desenharNav() {
   $('#mobnav').innerHTML = MOB.map(id => { const x = ROTAS.find(y => y.id === id); return `<a href="#${x.id}" ${x === r ? 'aria-current="page"' : ''}><svg><use href="#i-${x.icone}"/></svg>${x.curto || x.nome}</a>`; }).join('')
     + `<button id="maisBtn" ${maisAtivo ? 'aria-current="page"' : ''}><svg><use href="#i-more"/></svg>Mais</button>`;
   $('#maisBtn').onclick = () => {
-    const p = openPane({ title: 'Mais', center: true, body: `<div class="list">${ROTAS.filter(x => !MOB.includes(x.id)).map(x => `<a class="btn" style="justify-content:flex-start" href="#${x.id}"><svg width="20" height="20"><use href="#i-${x.icone}"/></svg>${x.nome}</a>`).join('')}<button class="btn" id="mTema" style="justify-content:flex-start">Trocar tema claro/escuro</button><button class="btn danger" id="mSair" style="justify-content:flex-start">Sair</button></div>` });
+    const p = openPane({ title: 'Mais', center: true, body: `<div class="list">${ROTAS.filter(x => !MOB.includes(x.id)).map(x => `<a class="btn" style="justify-content:flex-start" href="#${x.id}"><svg width="20" height="20"><use href="#i-${x.icone}"/></svg>${x.nome}</a>`).join('')}<button class="btn" id="mTema" style="justify-content:flex-start">Trocar tema claro/escuro</button></div>` });
     p.body.querySelector('.list').style.gap = '8px';
     p.body.querySelectorAll('a').forEach(a => a.addEventListener('click', () => p.close()));
     p.body.querySelector('#mTema').onclick = trocarTema;
-    p.body.querySelector('#mSair').onclick = () => { p.close(); sair(); };
   };
 }
 
@@ -62,12 +61,6 @@ function trocarTema() {
   const r = document.documentElement, novo = r.dataset.theme === 'dark' ? 'light' : 'dark';
   r.dataset.theme = novo; try { localStorage.setItem('radar-tema', novo); } catch { }
 }
-async function sair() {
-  if (db.modo() === 'demo') { toast('No modo demonstração não há conta.'); return; }
-  const u = db.usuario();
-  if (u && u.anonimo) { toast('Cadastre seu e-mail em Configurações antes de sair, senão os dados ficam inacessíveis.'); location.hash = '#config'; return; }
-  await db.sair();
-}
 
 /* ---------- sincronização ---------- */
 db.onSync((estado, err) => {
@@ -77,39 +70,16 @@ db.onSync((estado, err) => {
 });
 db.onChange(s => { if (atualizarView) atualizarView(s); desenharNav(); db.garantirPadroes().catch(() => {}); });
 
-/* ---------- login ---------- */
-function mostrarLogin(sim) { $('#loginView').hidden = !sim; $('#appView').hidden = sim; }
-$('#loginForm').addEventListener('submit', async e => {
-  e.preventDefault();
-  const em = $('#lgEmail').value.trim(), pw = $('#lgPass').value;
-  if (!em || pw.length < 6) { $('#lgErr').textContent = 'Preencha o e-mail e uma senha de pelo menos 6 caracteres.'; return; }
-  $('#lgBtn').disabled = true; $('#lgErr').textContent = '';
-  const err = await db.entrar(em, pw); $('#lgBtn').disabled = false;
-  if (err) $('#lgErr').textContent = err;
-});
-$('#lgCreate').onclick = async () => {
-  const em = $('#lgEmail').value.trim(), pw = $('#lgPass').value;
-  if (!em || pw.length < 6) { $('#lgErr').textContent = 'Digite o e-mail e uma senha de pelo menos 6 caracteres para criar a conta.'; return; }
-  const err = await db.criarConta(em, pw); $('#lgErr').textContent = err || '';
-};
-$('#lgGoogle').onclick = async () => { const err = await db.entrarGoogle(); $('#lgErr').textContent = err || ''; };
-$('#lgReset').onclick = async () => {
-  const em = $('#lgEmail').value.trim(); if (!em) { $('#lgErr').textContent = 'Digite seu e-mail primeiro.'; return; }
-  const err = await db.recuperarSenha(em); $('#lgErr').textContent = err || 'Enviei um link de nova senha para o seu e-mail.';
-};
-
 $('#themeBtn').onclick = trocarTema;
-$('#logoutBtn').onclick = sair;
 $('#quickAdd').onclick = novoLead;
 window.addEventListener('hashchange', navegar);
 
 db.iniciar(u => {
-  if (!u) { atual = null; mostrarLogin(true); $('#lgEmail').focus(); return; }
-  mostrarLogin(false);
-  $('#userName').textContent = u.displayName || (u.email ? u.email.split('@')[0] : 'João Gabriel');
-  $('#userMail').textContent = u.anonimo ? 'Sem e-mail: dados só neste navegador' : (u.email || '');
+  $('#appView').hidden = false;
+  $('#userName').textContent = (db.store.config && db.store.config.seuNome) || u.displayName || 'João Gabriel';
+  $('#userMail').textContent = db.modo() === 'supabase' ? 'Uso pessoal · sem login' : 'Modo demonstração';
   atual = null; navegar();
 }).catch(e => {
   console.error(e);
-  document.body.insertAdjacentHTML('afterbegin', `<div style="background:#c2372f;color:#fff;padding:12px 16px">Não consegui conectar ao Supabase. Confira a internet e o arquivo js/supabase-config.js. (${esc(e.message || e)})</div>`);
+  document.body.insertAdjacentHTML('afterbegin', `<div style="background:#c2372f;color:#fff;padding:12px 16px">Não consegui conectar ao banco. Confira a internet e recarregue a página. (${esc(e.message || e)})</div>`);
 });

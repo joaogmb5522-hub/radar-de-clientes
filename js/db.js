@@ -23,73 +23,22 @@ function notificar() {
   requestAnimationFrame(() => { agendado = false; ouvintes.forEach(f => { try { f(store); } catch (e) { console.error(e); } }); });
 }
 
-/* ================= AUTENTICAÇÃO ================= */
+/* ================= INÍCIO (sem login) ================= */
+// Uso pessoal: o site não tem login. Todos os dados ficam num único espaço do banco (ID fixo),
+// liberado para a chave pública pela política "radar_unico" (supabase/sem-login.sql).
+export const DONO = '00000000-0000-0000-0000-00000000a1a1';
 export async function iniciar(onUser) {
   if (!configurado) {
-    user = { uid: 'demo', email: 'Modo demonstração', displayName: 'João Gabriel' };
+    user = { uid: 'demo', email: null, displayName: 'João Gabriel' };
     demoCarregar(); onUser(user); return;
   }
   const { createClient } = await import(CDN);
-  sb = createClient(supabaseConfig.url, supabaseConfig.anonKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
-  let ultimo, tentouAnonimo = false;
-  const trocar = session => {
-    const u = session && session.user, id = u ? u.id : null;
-    if (id === ultimo) { if (u && user) { user.email = u.email; user.anonimo = !!u.is_anonymous; onUser(user); } return; }
-    // Sem sessão: entra sozinho com uma conta anônima (sem tela de login). A RLS continua protegendo os dados.
-    if (!u && !tentouAnonimo) {
-      tentouAnonimo = true;
-      sb.auth.signInAnonymously().then(({ error }) => { if (error) { console.error(error); ultimo = undefined; trocar(null); } });
-      return;
-    }
-    ultimo = id;
-    if (canal) { sb.removeChannel(canal); canal = null; }
-    COLS.forEach(c => store[c] = []); store.config = {}; store.carregado = false;
-    user = u ? { uid: u.id, email: u.email || null, anonimo: !!u.is_anonymous, displayName: (u.user_metadata && (u.user_metadata.full_name || u.user_metadata.name)) || null } : null;
-    onUser(user);
-    if (u) carregarTudo();
-  };
-  // Nunca chamar o Supabase direto dentro do onAuthStateChange (trava o lock de sessão):
-  // por isso o setTimeout. O evento INITIAL_SESSION já traz a sessão salva.
-  let recebeu = false;
-  sb.auth.onAuthStateChange((_e, session) => { recebeu = true; setTimeout(() => trocar(session), 0); });
-  setTimeout(async () => { if (!recebeu) { const { data } = await sb.auth.getSession(); trocar(data.session); } }, 4000);
+  sb = createClient(supabaseConfig.url, supabaseConfig.anonKey, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } });
+  user = { uid: DONO, email: null, displayName: 'João Gabriel' };
+  onUser(user);
+  carregarTudo();
 }
-const traduz = e => {
-  const m = String(e && e.message || e || '');
-  if (/Invalid login credentials/i.test(m)) return 'E-mail ou senha incorretos.';
-  if (/Email not confirmed/i.test(m)) return 'Confirme o seu e-mail pelo link que o Supabase enviou e tente de novo.';
-  if (/already registered/i.test(m)) return 'Esse e-mail já tem conta. Use "Entrar".';
-  if (/Password should be/i.test(m)) return 'A senha precisa de pelo menos 6 caracteres.';
-  if (/provider is not enabled|Unsupported provider/i.test(m)) return 'O login com Google ainda não está ativado no Supabase. Use e-mail e senha.';
-  if (/rate limit/i.test(m)) return 'Muitas tentativas. Espere um pouco.';
-  if (/Signups not allowed for otp|User not found/i.test(m)) return 'Não achei conta com esse e-mail. No aparelho onde estão seus dados, cadastre o e-mail primeiro em Configurações.';
-  if (/already been registered|email_exists/i.test(m)) return 'Esse e-mail já está ligado a outra conta. Use "Entrar em outro aparelho".';
-  return 'Não deu certo: ' + m;
-};
-async function tenta(fn) { try { const r = await fn(); if (r && r.error) return traduz(r.error); return null; } catch (e) { return traduz(e); } }
-const voltar = () => location.origin + location.pathname;
-export const entrar = (email, senha) => tenta(() => sb.auth.signInWithPassword({ email, password: senha }));
-export async function criarConta(email, senha) {
-  try {
-    const { data, error } = await sb.auth.signUp({ email, password: senha, options: { emailRedirectTo: voltar() } });
-    if (error) return traduz(error);
-    if (!data.session) return 'Conta criada! Abra o e-mail de confirmação do Supabase e depois entre aqui.';
-    return null;
-  } catch (e) { return traduz(e); }
-}
-export const entrarGoogle = () => tenta(() => sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: voltar() } }));
-export const recuperarSenha = email => tenta(() => sb.auth.resetPasswordForEmail(email, { redirectTo: voltar() }));
-export async function sair() { if (sb) await sb.auth.signOut(); }
-// Conta anônima → guarda os dados num e-mail (o Supabase manda um link de confirmação).
-export async function vincularEmail(email) {
-  try { const { error } = await sb.auth.updateUser({ email }, { emailRedirectTo: voltar() }); if (error) return traduz(error); return null; }
-  catch (e) { return traduz(e); }
-}
-// Outro aparelho: entra na conta que já tem e-mail por um link enviado ao e-mail (sem senha).
-export async function entrarPorLink(email) {
-  try { const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: false, emailRedirectTo: voltar() } }); if (error) return traduz(error); return null; }
-  catch (e) { return traduz(e); }
-}
+const traduz = e => 'Não deu certo: ' + String(e && e.message || e || '');
 
 /* ================= POSTGRES ================= */
 const tabela = c => c; // as tabelas têm o mesmo nome das coleções
@@ -106,6 +55,7 @@ async function lerTodas(c) {
 }
 async function carregarTudo() {
   const uidAtual = user.uid;
+  if (canal) { sb.removeChannel(canal); canal = null; }
   avisarSync('salvando');
   const timer = setTimeout(() => avisarSync('lento'), 10000);
   try {
